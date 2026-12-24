@@ -291,10 +291,10 @@
 /* ---------- Motion ---------- */
 @utility reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(64px) scale(0.97);
   transition:
-    opacity 0.9s var(--ease-editorial),
-    transform 0.9s var(--ease-editorial);
+    opacity 1.1s var(--ease-editorial),
+    transform 1.2s var(--ease-editorial);
   &[data-visible="true"] {
     opacity: 1;
     transform: none;
@@ -337,6 +337,73 @@
   animation: scroll-cue 2.4s var(--ease-editorial) infinite;
 }
 
+
+/* ---------- Hero motion ---------- */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.word-rise {
+  display: inline-block;
+  transform: translateY(115%) rotate(5deg);
+  transform-origin: left bottom;
+  animation: word-rise 1.1s var(--ease-editorial) forwards;
+}
+@keyframes word-rise {
+  to {
+    transform: none;
+  }
+}
+.hero-fade {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: hero-fade 1s var(--ease-editorial) 0.9s forwards;
+}
+@keyframes hero-fade {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-spot {
+  background: radial-gradient(560px circle at var(--mx, 72%) var(--my, 38%), rgb(243 126 125 / 0.22), transparent 62%);
+}
+.fly-in {
+  opacity: 0;
+  transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)) scale(0.6);
+  animation: fly-in 1.5s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+}
+@keyframes fly-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ring-spin {
+  animation: ring-spin 70s linear infinite;
+}
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(1.6) rotate(45deg);
+    opacity: 0.55;
+  }
+}
+.marquee-skew {
+  transform: skewX(var(--skew, 0deg));
+  transition: transform 0.15s linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -347,6 +414,12 @@
     scroll-behavior: auto !important;
   }
   .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .word-rise,
+  .hero-fade,
+  .fly-in {
     opacity: 1;
     transform: none;
   }

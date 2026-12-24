@@ -78,18 +78,21 @@ export function SiteHeader() {
   }, [open]);
 
   const home = hrefFor(locale, { kind: "home" });
+  const onHeroTop = !scrolled && !open && (pathname === home || pathname === home + "/");
   const isActive = (to: string) => (to === home ? pathname === home || pathname === home + "/" : pathname.startsWith(to));
 
   return (
     <header
+      data-theme={onHeroTop ? "ink" : undefined}
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500",
+        onHeroTop && "text-foreground",
         scrolled ? "border-border bg-background/95 backdrop-blur-md" : "border-transparent bg-background",
       )}
     >
       <div className="container-editorial flex h-16 items-center justify-between md:h-20">
         <L to={home} className="group flex items-center" aria-label={t.homeAria}>
-          <img src={logo} alt={t.logoAlt} width={672} height={585} className="h-11 w-auto transition-opacity group-hover:opacity-80 md:h-14" />
+          <img src={onHeroTop ? logoLight : logo} alt={t.logoAlt} width={672} height={585} className="h-11 w-auto transition-opacity group-hover:opacity-80 md:h-14" />
         </L>
 
         <nav aria-label={t.mainNav} className="hidden items-center gap-8 md:flex">

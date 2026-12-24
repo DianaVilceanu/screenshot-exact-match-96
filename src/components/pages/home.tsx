@@ -2,6 +2,7 @@ import { ArticleCard } from "@/components/site/cards";
 import { CtaBand } from "@/components/site/chrome";
 import { L } from "@/components/site/llink";
 import { NicheGrid } from "@/components/site/niches";
+import { HeroStage, ScrollEffects, Words } from "@/components/site/motion";
 import { Arrow, Eyebrow, Pic, Reveal, btn } from "@/components/site/primitives";
 import type { ImgKey } from "@/content/images";
 import type { Project } from "@/content/projects";
@@ -9,6 +10,7 @@ import { SITE_URL } from "@/content/site";
 import { content, hrefFor, idOf, useContent, type Locale } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 import camera from "@/assets/hero-camera.webp";
 import laptop from "@/assets/hero-laptop.webp";
 import palette from "@/assets/hero-palette.webp";
@@ -18,6 +20,8 @@ const CAMERA = { w: 900, h: 687 };
 const LAPTOP = { w: 1000, h: 691 };
 const PALETTE = { w: 520, h: 836 };
 const ROSE = { w: 500, h: 751 };
+
+const wordCount = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
 
 export function homeHead(locale: Locale) {
   const c = content(locale);
@@ -54,30 +58,30 @@ export function HomePage() {
   const link = (p: Project) => hrefFor(locale, { kind: "project", id: idOf(p) });
   return (
     <>
-      <section className="relative overflow-hidden pt-28 md:pt-36">
-        <div className="container-editorial">
-          <div className="flex items-center justify-between">
+      <HeroStage className="relative overflow-hidden bg-background pt-28 text-foreground md:pt-36" data-theme="ink">
+        <div aria-hidden className="hero-spot pointer-events-none absolute inset-0" />
+        <div className="container-editorial relative">
+          <div className="hero-fade flex items-center justify-between" style={{ animationDelay: "100ms" }}>
             <Eyebrow n="Vol. 2026">{h.eyebrow}</Eyebrow>
             <p className="eyebrow hidden text-muted-foreground lg:block">{h.location}</p>
           </div>
           <div className="mt-10 grid grid-cols-[1fr_0.95fr] items-center gap-3 md:mt-14 md:grid-cols-[1.3fr_1fr] md:gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
-            <h1 className="display-hero relative z-10">
-              {h.h1a}
-              <em className="text-accent">{h.h1b}</em>
-              {h.h1c}
+            <h1 className="display-hero relative z-10" aria-label={h.h1a + h.h1b + h.h1c}>
+              <Words text={h.h1a} start={250} />
+              <em className="text-accent">
+                <Words text={h.h1b} start={250 + wordCount(h.h1a) * 80} />
+              </em>
+              <Words text={h.h1c} start={250 + (wordCount(h.h1a) + wordCount(h.h1b)) * 80} />
             </h1>
             <HeroObjects className="-mr-3 w-[calc(100%+0.75rem)] md:mr-0 md:w-full" />
           </div>
-          <div className="mt-12 grid gap-10 border-t border-border pt-8 md:mt-16 md:grid-cols-12">
-            <p className="lede md:col-span-6 lg:col-span-5">{h.lede}</p>
-            <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:justify-end lg:col-span-7">
-              <L to={hrefFor(locale, { kind: "portfolio" })} className={btn({ variant: "solid" })}>
-                {h.explore} <Arrow />
-              </L>
-              <L to={hrefFor(locale, { kind: "contact" })} className={btn({ variant: "outline" })}>
-                {h.work}
-              </L>
-            </div>
+          <div className="hero-fade mt-12 flex flex-wrap items-start gap-4 border-t border-border pt-8 md:mt-16 md:justify-end" style={{ animationDelay: "1100ms" }}>
+            <L to={hrefFor(locale, { kind: "portfolio" })} className={btn({ variant: "coral" })}>
+              {h.explore} <Arrow />
+            </L>
+            <L to={hrefFor(locale, { kind: "contact" })} className={btn({ variant: "outline" })}>
+              {h.work}
+            </L>
           </div>
         </div>
         <div className="container-editorial mt-16 flex items-center gap-4 pb-6 md:mt-24">
@@ -86,8 +90,8 @@ export function HomePage() {
           </span>
           <span className="eyebrow text-muted-foreground">{h.scroll}</span>
         </div>
-        <div className="overflow-hidden bg-[#11052b] py-5 text-white" aria-label={h.brandsAria}>
-          <div className="marquee flex w-max gap-12 whitespace-nowrap">
+        <div className="overflow-hidden border-t border-white/10 bg-[#11052b] py-5 text-white" aria-label={h.brandsAria}>
+          <div className="marquee marquee-skew flex w-max gap-12 whitespace-nowrap">
             {[0, 1].map((r) => (
               <div key={r} className="flex gap-12" aria-hidden={r === 1}>
                 {["Inklabs", "Divaz", "IQ Fashion", "Moș Ilie", "Farmacia Farmex", "Kanoi", "Dr. Kurbe", "Global Medical Health", "Florăria Mariei", "Regata Print"].map((b) => (
@@ -99,8 +103,9 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </HeroStage>
 
+      <ScrollEffects />
       <NicheGrid />
 
       <section className="container-editorial pt-24 pb-10 md:pt-36 md:pb-12" aria-labelledby="work-h">
@@ -261,45 +266,52 @@ export function HomePage() {
 
 /** Floating studio props for the hero: laptop, camera and colour-swatch card, plus a few quiet decorations. */
 function HeroObjects({ className }: { className: string }) {
-  const shadow = "drop-shadow-[0_12px_14px_rgb(23_12_46/0.22)] md:drop-shadow-[0_28px_32px_rgb(23_12_46/0.22)]";
+  const shadow = "drop-shadow-[0_12px_14px_rgb(0_0_0/0.35)] md:drop-shadow-[0_28px_32px_rgb(0_0_0/0.4)]";
+  // outer = pointer parallax, middle = fly-in, inner image = the existing slow float.
+  const layer = (pos: string, depth: number, delay: number, from: [string, string, string], img: ReactNode) => (
+    <div data-depth={depth} className={cn("absolute", pos)}>
+      <div className="fly-in" style={{ animationDelay: `${delay}ms`, ["--fx" as string]: from[0], ["--fy" as string]: from[1], ["--fr" as string]: from[2] }}>
+        {img}
+      </div>
+    </div>
+  );
   return (
     <div aria-hidden className={cn("pointer-events-none flex items-center select-none", className)}>
       <div className="relative aspect-square w-full">
-        <div className="absolute top-[4%] left-[4%] aspect-square w-[92%] rounded-full border border-dashed border-coral/45" />
-        <span className="absolute top-0 left-[44%] font-display text-base text-coral md:text-3xl">✶</span>
-        <span className="absolute right-0 bottom-[12%] font-display text-xs text-coral md:text-xl">✶</span>
-        <span className="absolute bottom-[2%] left-[6%] font-display text-sm text-ink/70 md:text-2xl">✶</span>
+        <div className="ring-spin absolute top-[4%] left-[4%] aspect-square w-[92%] rounded-full border border-dashed border-coral/55" />
+        <span className="twinkle absolute top-0 left-[44%] font-display text-base text-coral md:text-3xl">✶</span>
+        <span className="twinkle absolute right-0 bottom-[12%] font-display text-xs text-coral [animation-delay:-1s] md:text-xl">✶</span>
+        <span className="twinkle absolute bottom-[2%] left-[6%] font-display text-sm text-white/70 [animation-delay:-2s] md:text-2xl">✶</span>
         <span className="absolute top-[42%] left-0 size-1.5 rounded-full bg-coral md:size-2.5" />
         {/* Tucked under the swatch card and half behind the laptop. */}
-        <img
-          src={rose}
-          alt=""
-          width={ROSE.w}
-          height={ROSE.h}
-          className={cn("float-slow absolute top-[44%] left-0 w-[25%] rotate-[-14deg] [animation-delay:-4s] md:top-[41%] md:left-[1%] md:w-[26%]", shadow)}
-        />
-        <img
-          src={laptop}
-          alt=""
-          width={LAPTOP.w}
-          height={LAPTOP.h}
-          fetchPriority="high"
-          className={cn("float-slow absolute top-[34%] left-[4%] w-[92%] rotate-[-4deg]", shadow)}
-        />
-        <img
-          src={palette}
-          alt=""
-          width={PALETTE.w}
-          height={PALETTE.h}
-          className={cn("float-slow absolute top-[8%] left-[6%] w-[26%] rotate-[-8deg] [animation-delay:-2.5s]", shadow)}
-        />
-        <img
-          src={camera}
-          alt=""
-          width={CAMERA.w}
-          height={CAMERA.h}
-          className={cn("float-slow absolute top-[5%] right-[1%] w-[56%] rotate-[6deg] [animation-delay:-5s]", shadow)}
-        />
+        {layer(
+          "top-[44%] left-0 w-[25%] md:top-[41%] md:left-[1%] md:w-[26%]",
+          46,
+          1150,
+          ["-90px", "120px", "-24deg"],
+          <img src={rose} alt="" width={ROSE.w} height={ROSE.h} className={cn("float-slow rotate-[-14deg] [animation-delay:-4s]", shadow)} />,
+        )}
+        {layer(
+          "top-[34%] left-[4%] w-[92%]",
+          20,
+          600,
+          ["0px", "160px", "6deg"],
+          <img src={laptop} alt="" width={LAPTOP.w} height={LAPTOP.h} fetchPriority="high" className={cn("float-slow rotate-[-4deg]", shadow)} />,
+        )}
+        {layer(
+          "top-[8%] left-[6%] w-[26%]",
+          34,
+          950,
+          ["-120px", "-100px", "-30deg"],
+          <img src={palette} alt="" width={PALETTE.w} height={PALETTE.h} className={cn("float-slow rotate-[-8deg] [animation-delay:-2.5s]", shadow)} />,
+        )}
+        {layer(
+          "top-[5%] right-[1%] w-[56%]",
+          38,
+          850,
+          ["140px", "-120px", "22deg"],
+          <img src={camera} alt="" width={CAMERA.w} height={CAMERA.h} className={cn("float-slow rotate-[6deg] [animation-delay:-5s]", shadow)} />,
+        )}
       </div>
     </div>
   );
